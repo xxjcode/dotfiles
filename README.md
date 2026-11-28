@@ -69,6 +69,7 @@ unset -f myscript_load_all
 |------|------|------|----------|
 | noto-cjk | 字体 | Noto 中日韩字体 | — |
 | X11 | 显示服务 | X Window 显示服务器 | X11 |
+| flatpak | 软件包管理 | Linux 跨发行版应用分发与沙盒运行框架 | - |
 | dwm | GUI | 极简动态平铺窗口管理器 | X11 |
 | picom | GUI | X11 合成器（透明/阴影等） | X11 |
 | rofi | GUI | 应用启动器 / 窗口切换 | X11 |
@@ -82,12 +83,38 @@ unset -f myscript_load_all
 | LazyGit | TUI | Git 终端 UI | — |
 | tmux | TUI | 终端复用器 | — |
 | remmina | GUI | 远程桌面客户端（RDP/VNC 等） | 两者 |
+| SSH Pilot | GUI | SSH连接工具（SSH/RDP 等） | 两者 |
 | freerdp | CLI | RDP 客户端（`xfreerdp` / `wlfreerdp`） | 两者 |
+| udisks2 | CLI | 存储设备管理工具 | 两者 |
 
-补充：
+补充说明：
 
-- **alacritty**：用 `alacritty.toml`；主题 → `~/.config/alacritty/themes`（[alacritty-theme](https://github.com/alacritty/alacritty-theme)）
-- **tmux**：`tmux.conf` → `~/.tmux.conf`；`tmux-3.6.conf` → `~/.tmux-3.6.conf`（3.6+）；`tmux-3.8.conf` → `~/.tmux-3.8.conf`（3.8+）
+### alacritty
+用 `alacritty.toml`；主题 → `~/.config/alacritty/themes`（[alacritty-theme](https://github.com/alacritty/alacritty-theme)）
+
+### tmux
+`tmux.conf` → `~/.tmux.conf`；`tmux-3.6.conf` → `~/.tmux-3.6.conf`（3.6+）；`tmux-3.8.conf` → `~/.tmux-3.8.conf`（3.8+）
+
+### udisks2
+`mount/umount`需要root用户，使用udisks2工具可以使非root用户挂载读写U盘，用法如下：
+
+`lsblk` 找到U盘分区比如 `/dev/sdb`
+
+- **挂载U盘**
+```sh
+udisksctl mount -b /dev/sdb1
+```
+成功后，它会告诉你挂载点在哪里（通常在 /run/media/你的用户名/ 下面）。
+
+- **卸载U盘**
+```sh
+udisksctl unmount -b /dev/sdb1
+```
+
+- **对整个U盘断电**
+```sh
+udisksctl power-off -b /dev/sdb
+```
 
 ---
 
