@@ -36,3 +36,13 @@ if fcitx5_remote_exists then
     })
 end
 ]]
+
+-- 每次 LSP attach 时给对应 buffer 设置本地映射（mapLsp 内部使用 buffer = bufnr），
+-- 避免全局映射覆盖内置键，也避免只对首个 attach 的 buffer 生效
+local lsp_mappings_group = vim.api.nvim_create_augroup("UserLspMappings", { clear = true })
+vim.api.nvim_create_autocmd("LspAttach", {
+    group = lsp_mappings_group,
+    callback = function(args)
+        require("config.keybindings").mapLsp(args.buf)
+    end,
+})

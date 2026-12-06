@@ -7,8 +7,13 @@ return {
 	},
 	{
 		"williamboman/mason-lspconfig.nvim",
+        dependencies = { "williamboman/mason.nvim" },
 		config = function()
-			require("mason-lspconfig").setup()
+			require("mason-lspconfig").setup({
+                -- 不在 mason 侧自动 enable，统一由下面 nvim-lspconfig 的 config 循环管理，
+                -- 避免绕过自定义的 capabilities/settings
+                automatic_enable = false,
+            })
 		end,
 	},
 	{
@@ -20,23 +25,24 @@ return {
             servers = {
                 lua_ls = {},
                 gopls = {},
-                pylsp = {
-                    --[[settings = {
-                        pylsp = {
-                            plugins = {
-                                rope_completion = {
-                                    enabled = false
-                                },
-                                jedi_completion = {
-                                    enabled = true,
-                                    eager = true,
-                                    include_class_objects = true,
-                                    include_function_objects = true
-                                }
-                            }
-                        }
-                    }]]
-                },
+                -- pylsp 与 basedpyright 功能重叠（补全/诊断重复），暂不使用；需要时取消注释
+                -- pylsp = {
+                --     --[[settings = {
+                --         pylsp = {
+                --             plugins = {
+                --                 rope_completion = {
+                --                     enabled = false
+                --                 },
+                --                 jedi_completion = {
+                --                     enabled = true,
+                --                     eager = true,
+                --                     include_class_objects = true,
+                --                     include_function_objects = true
+                --                 }
+                --             }
+                --         }
+                --     }]]
+                -- },
                 -- ruff与basedpyright协同，ruff主做lint和format，basedpyright关闭lint主做类型检查
                 ruff = {
                     init_options = {
@@ -67,7 +73,8 @@ return {
                         }
                     }
                 },
-                pyright = {},
+                -- pyright 与 basedpyright 同类，重复 attach 会产生重复诊断，暂不使用；需要时取消注释
+                -- pyright = {},
                 clangd = {},
                 tinymist = {
                     on_attach = function(client, bufnr)
@@ -106,28 +113,7 @@ return {
                 -- passing config.capabilities to blink.cmp merges with the capabilities in your
                 -- `opts[server].capabilities, if you've defined it
             end
-            --[[
-            local capabilities = require('cmp_nvim_lsp').default_capabilities()
-            -- lua
-			vim.lsp.enable("lua_ls")
-            vim.lsp.config("lua_ls", {
-                capabilities = capabilities
-            })
-            --require'lspconfig'.lua_ls.setup{}
-
-            -- golang
-			vim.lsp.enable("gopls")
-            vim.lsp.config("gopls", {
-                capabilities = capabilities
-            })
-
-            -- python
-			vim.lsp.enable("pylsp")
-            vim.lsp.config("pylsp", {
-                capabilities = capabilities
-            })
-			vim.lsp.enable("ruff")
-        ]]
+            -- 旧版 cmp_nvim_lsp 逐 server 配置已移到 lua/plugins/lsp.lua.old，避免与当前实现混杂
 		end,
 	},
 	{
@@ -152,8 +138,10 @@ return {
                 --    }
                 --}
             })
-            local bufnr = false
-            require("config.keybindings").mapLsp(bufnr)
+            -- LSP 映射改到 config/autocmds.lua 的 LspAttach 里按 buffer 设置：
+            -- 这里传 false 会让所有映射变成全局映射，覆盖内置键（K/gn/gp/grn 等）
+            -- local bufnr = false
+            -- require("config.keybindings").mapLsp(bufnr)
 		end,
 	},
 }

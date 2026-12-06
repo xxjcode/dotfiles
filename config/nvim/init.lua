@@ -1,5 +1,7 @@
 require('config.options')
 
+require('config.diagnostics')
+
 require("config.keybindings")
 
 require("config.lazy")

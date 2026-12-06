@@ -1,0 +1,24 @@
+-- 从 lua/plugins/lsp.lua 移出的旧版 LSP 配置片段（cmp_nvim_lsp + 逐 server 手动配置）。
+-- 文件后缀为 .old，lazy.nvim 不会加载，仅作参考。
+--[[
+local capabilities = require('cmp_nvim_lsp').default_capabilities()
+-- lua
+vim.lsp.enable("lua_ls")
+vim.lsp.config("lua_ls", {
+    capabilities = capabilities
+})
+--require'lspconfig'.lua_ls.setup{}
+
+-- golang
+vim.lsp.enable("gopls")
+vim.lsp.config("gopls", {
+    capabilities = capabilities
+})
+
+-- python
+vim.lsp.enable("pylsp")
+vim.lsp.config("pylsp", {
+    capabilities = capabilities
+})
+vim.lsp.enable("ruff")
+]]
