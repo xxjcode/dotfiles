@@ -127,8 +127,11 @@ map("n", "<leader>fr", ":GrugFar<CR>", tbl(opts, { desc = "查找文件内容替
 --map("n", "<leader>cf", ":Format<CR>", tbl(opts, { desc = "格式化整个文件" }))
 --map("v", "<leader>cf", ":'<,'>Format<CR>", tbl(opts, { desc = "格式化选中片段" }))
 map({"n","v"}, "<leader>cf", function()
-    local conform = require("conform")
-    -- 视觉模式下，获取选中范围
+    -- 原手写 range 的问题（代码保留供回退）：
+    --   1. V（行选择）模式没有把列扩展到行首/行尾，只会格式化选区中的一部分列
+    --   2. <C-v> 块选择不匹配 [vV]，range 为 nil，会退化成格式化整个文件
+    -- conform.format 内部会按 v/V 模式自行推导 range，因此这里不再手写 range。
+    --[[
     local range = nil
     if vim.fn.mode():match("[vV]") then
         local start = vim.fn.getpos("v")
@@ -140,11 +143,18 @@ map({"n","v"}, "<leader>cf", function()
         -- 退出visual模式
         vim.api.nvim_input("<ESC>")
     end
+    ]]
 
-    conform.format({
+    -- conform 不支持块选择的 range 推导，会退化成格式化整个文件，这里直接跳过
+    if vim.fn.mode() == "\22" then
+        vim.notify("块选择暂不支持格式化，请使用 v 或 V", vim.log.levels.WARN)
+        return
+    end
+
+    require("conform").format({
         async = false,
-        lsp_fallback = false,
-        range = range, -- 👈 完全符合文档
+        -- 原 lsp_fallback = false 已废弃，且不会覆盖 default_format_opts 里的 lsp_format="fallback"
+        lsp_format = "never",
     })
 end, tbl(opts, { desc = "格式化代码" }))
 
@@ -224,7 +234,9 @@ pluginsKeys.mapLsp = function(bufnr)
     --map("n", "gD", "<cmd>FzfLua lsp_declarations<CR>", tbl(opts, { desc = "lsp 搜索当前符号 declarations" }))
     map("n", "K", "<cmd>Lspsaga hover_doc<CR>", tbl(opts,{ desc = "lsp 搜索 enhanced hover doc" }))
     map("n", "gk", vim.lsp.buf.signature_help, tbl(opts,{ desc = "lsp 函数参数以及签名提示" }))
-    map("i", "<c-k>", vim.lsp.buf.signature_help, tbl(opts,{ desc = "lsp 函数参数以及签名提示" }))
+    -- blink.cmp 默认 preset 已把 <C-k> 绑定为 show_signature/hide_signature/fallback，
+    -- 再绑 vim.lsp.buf.signature_help 会覆盖 blink 的签名帮助开关，故先注释保留
+    --map("i", "<c-k>", vim.lsp.buf.signature_help, tbl(opts,{ desc = "lsp 函数参数以及签名提示" }))
     --map("n", "gli", "<cmd>FzfLua lsp_incoming_calls<CR>", tbl(opts, { desc = "lsp 搜索 incoming calls(函数被调用)" }))
     --map("n", "glo", "<cmd>FzfLua lsp_outgoing_calls<CR>", tbl(opts, { desc = "lsp 搜索 outgoing calls(函数内调用其他函数列表)" }))
     --map("n", "glf", "<cmd>FzfLua lsp_finder<CR>", tbl(opts, { desc = "lsp 整合搜索当前符号ref,def,impl等信息" }))

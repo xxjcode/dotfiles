@@ -45,8 +45,10 @@ return {
                             format = { enable = false }, -- 关闭ruff格式化，交给conform插件接管
                         },
                     },
-                    before_init = function(_, config)
-                        config.capabilities.textDocument.completion = nil -- 关闭补全，交给basedpyright
+                    -- init_params.capabilities 在 before_init 之前就已生成，
+                    -- 必须修改第一个参数 params；改第二个参数 config.capabilities 不会生效
+                    before_init = function(params)
+                        params.capabilities.textDocument.completion = nil -- 关闭补全，交给basedpyright
                     end,
                 },
                 basedpyright = {
@@ -93,12 +95,13 @@ return {
                 -- print(server,type(config))
 
                 if (config ~= nil and (config == true or type(config)=="table")) then
-                    vim.lsp.enable(server)
-
+                    -- 先注册配置再启用：enable 时若缓冲区已存在，会立即用默认配置启动客户端
                     if (type(config)=="table") then
                         config.capabilities = require('blink.cmp').get_lsp_capabilities(config.capabilities)
                         vim.lsp.config(server,config)
                     end
+
+                    vim.lsp.enable(server)
                 end
                 -- passing config.capabilities to blink.cmp merges with the capabilities in your
                 -- `opts[server].capabilities, if you've defined it

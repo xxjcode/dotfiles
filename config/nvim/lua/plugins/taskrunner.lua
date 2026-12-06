@@ -22,10 +22,10 @@ return {
         config = function()
             local overseer = require("overseer")
             overseer.setup({
-                templates = { "builtin", "mytasks.python_uv_runner" },
                 dap = false,
                 task_list = {
-                    bindings = {
+                    -- overseer 的设置项是 keymaps，写成 bindings 会被忽略
+                    keymaps = {
                         ["<C-u>"] = false,
                         ["<C-d>"] = false,
                         ["<C-h>"] = false,
