@@ -64,6 +64,10 @@ map("n", "<leader>bP", "<cmd>BufferLinePickClose<CR>", tbl(opts,{ desc = "关闭
 map("n", "<leader>bo", "<cmd>BufferLineCloseOthers<CR>", tbl(opts,{ desc = "关闭其他buffer" }))
 map("n", "<leader>bl", "<cmd>BufferLineCloseLeft<CR>", tbl(opts,{ desc = "关闭左侧buffer" }))
 map("n", "<leader>br", "<cmd>BufferLineCloseRight<CR>", tbl(opts,{ desc = "关闭右侧buffer" }))
+map("n", "<leader>bv", function()
+  vim.cmd.checktime()
+  vim.notify("checktime 完成")
+end, tbl(opts,{ desc = "checktime命令：检查磁盘文件变更，同步缓冲区" }))
 
 map("n", "<leader>bc", function()
     Snacks.bufdelete()

@@ -76,6 +76,7 @@ return {
                 -- pyright 与 basedpyright 同类，重复 attach 会产生重复诊断，暂不使用；需要时取消注释
                 -- pyright = {},
                 clangd = {},
+                ts_ls = {},
                 tinymist = {
                     on_attach = function(client, bufnr)
                         vim.keymap.set("n", "<leader>Tp", function()
